@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="description" content="Zasmia 实验室：把抽象的工程问题变成可操作的实验。">
+  <title>实验室 · Zasmia Lab</title>
+  <link rel="icon" href="shared/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./lab.css">
+  <script defer src="./lab.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到内容</a>
+  <header class="mast">
+    <a class="brand" href="/"><img alt="" src="shared/mark.svg"> <span>Zasmia <small>实验室 / LAB</small></span></a>
+    <nav aria-label="导航"><a href="/explore/">探索</a><a href="/suanwai/">算外</a><a href="/notes/">工程手记</a></nav>
+  </header>
+  <main id="main" class="shell">
+    <section class="intro">
+      <div class="intro-copy"><div class="eyebrow"><span class="dot"></span> FIELD LAB / 开放实验</div>
+      <h1>把问题<br>拿到手上<span>。</span></h1>
+      <p>不止阅读技术原理。亲自改变一次输入、打断一次连接、观察一次状态变化。让工程问题变得可见。</p>
+      <a class="jump" href="#mcp">进入实验台 <span aria-hidden="true">↓</span></a></div>
+      <div class="specimen" aria-hidden="true">
+        <svg viewBox="0 0 420 318"><defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="#dbe6da" stroke-width="1"/></pattern></defs>
+        <rect x="0" y="0" width="420" height="318" fill="url(#grid)"/>
+        <g fill="none" stroke="#91a99a" stroke-width="1"><circle cx="210" cy="159" r="130"/><circle cx="210" cy="159" r="96"/><path d="M0 159H420M210 0V318" stroke-dasharray="4 8"/></g>
+        <g fill="none" stroke="#366554" stroke-width="2"><path d="M210 159 L122 81 M210 159 L310 82 M210 159 L312 237 M210 159 L116 237"/><circle cx="210" cy="159" r="48" stroke-width="3"/></g>
+        <g fill="#f5f5e9" stroke="#183d31" stroke-width="2"><circle cx="122" cy="81" r="24"/><circle cx="310" cy="82" r="24"/><circle cx="312" cy="237" r="24"/><circle cx="116" cy="237" r="24"/></g>
+        <g fill="#20533e"><rect x="196" y="145" width="28" height="28" rx="8"/><circle cx="122" cy="81" r="5"/><circle cx="310" cy="82" r="5"/><circle cx="312" cy="237" r="5"/><circle cx="116" cy="237" r="5"/></g>
+        <circle cx="210" cy="159" r="77" fill="none" stroke="#a76735" stroke-width="2" stroke-dasharray="32 450" transform="rotate(-32 210 159)"/>
+        <text x="16" y="27" class="svg-label">FIG. 01 / SYSTEMS</text><text x="404" y="299" text-anchor="end" class="svg-label">MODEL • OBSERVE • REPEAT</text></svg>
+      </div>
+    </section>
+    <div class="overview"><a href="#mcp"><span class="serial">01</span><strong>MCP 路由沙盘</strong><small>会话 vs 独立请求</small><span aria-hidden="true">↗</span></a><a href="#pagination"><span class="serial">02</span><strong>分页漏数</strong><small>快照 vs Offset</small><span aria-hidden="true">↗</span></a><a href="/pelican/"><span class="serial">03</span><strong>鹈鹕骑行</strong><small>SVG 动画展</small><span aria-hidden="true">↗</span></a></div>
+
+    <section id="mcp" class="experiment" aria-labelledby="mcp-title">
+      <div class="exp-title"><div><span class="serial">EXP. 01 / PROTOCOL</span><h2 id="mcp-title">同一请求，落到哪台机器？</h2><p>对比旧版 MCP 有状态会话与新版协议的无状态请求。这里的实例只在本地 JavaScript 中模拟，不向真实服务发请求。</p></div><span class="badge">可操作模拟</span></div>
+      <div class="workspace">
+        <div class="controls">
+          <fieldset><legend>1. 选择协议</legend>
+            <label class="option"><input type="radio" name="protocol" value="legacy" checked><span>旧版有状态<small>2025-11-25 / 内存会话</small></span></label>
+            <label class="option"><input type="radio" name="protocol" value="modern"><span>新版无状态<small>2026-07-28 / 独立请求</small></span></label>
+          </fieldset>
+          <fieldset><legend>2. 选择负载均衡策略</legend>
+            <label class="option"><input type="radio" name="routing" value="roundrobin" checked><span>轮询 A → B</span></label>
+            <label class="option"><input type="radio" name="routing" value="sticky"><span>固定到 A</span></label>
+          </fieldset>
+          <label class="option"><input type="checkbox" id="sse" checked><span>tools/call 使用 SSE<small>展示进度通知与最终 JSON-RPC 响应</small></span></label><p class="small">切换协议或路由会清空模拟状态。点击“开始”后发起请求，比较每次结果。</p>
+          <button id="start" class="primary">开始 / 初始化</button>
+          <button id="list" disabled>tools/list</button><button id="call" disabled>tools/call</button>
+          <button id="reset" class="quiet">重置模拟</button>
+        </div>
+        <div class="simulation">
+          <div class="topology" aria-label="模拟拓扑">
+            <div class="node client"><span class="node-icon">C</span><div><strong>Client</strong><small id="client-state">等待开始</small></div></div>
+            <div class="connector" aria-hidden="true">↓</div>
+            <div class="node router"><span class="node-icon">⇄</span><div><strong>Load balancer</strong><small id="route-state">轮询 A → B</small></div></div>
+            <div class="connector fork" aria-hidden="true">↙　　↘</div>
+            <div class="servers">
+              <div id="node-a" class="node server"><span class="node-icon">A</span><div><strong>Instance A</strong><small id="a-state">无会话</small><small id="a-calls">0 次请求</small></div></div>
+              <div id="node-b" class="node server"><span class="node-icon">B</span><div><strong>Instance B</strong><small id="b-state">无会话</small><small id="b-calls">0 次请求</small></div></div>
+            </div>
+          </div>
+          <div class="readout" role="status" aria-live="polite" id="result"><span class="signal"></span> 等待实验开始</div>
+          <div class="trace-head"><span>REQUEST TRACE</span><span id="request-count">0 REQ.</span></div>
+          <ol id="trace" class="trace" aria-label="请求记录"><li class="muted">还没有模拟请求。</li></ol>
+        </div>
+      </div>
+      <div class="explanation">
+        <div><h3>观察路径</h3><p>使用默认轮询：旧版初始化落到 A，下一次请求落到 B 时没有该会话，将返回 404。切到新版后，同样的调用可独立落在 A 或 B。固定路由只是旧版内存会话的一种部署方案，并不代表所有有状态服务都必须粘滞。</p></div>
+        <div><h3>边界条件</h3><p>模拟假设两台实例拥有相同配置和权限。真实业务任务、持久化状态与身份认证不等同于协议会话。新协议仍支持请求级 SSE；连接断开不是业务回滚，写操作需要幂等与状态查询。</p><p class="sources"><a href="https://modelcontextprotocol.io/specification/2025-11-25/basic/transports">旧版规范</a> · <a href="https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http">新版规范</a></p></div>
+      </div>
+    </section>
+
+    <section id="pagination" class="experiment" aria-labelledby="page-title">
+      <div class="exp-title"><div><span class="serial">EXP. 02 / DATA</span><h2 id="page-title">为什么翻到第二页会丢数据？</h2><p>一个完全合成的数据集。查询窗口为更新时间 1–4，固定每页两条，按更新时间和 ID 排序。</p></div><span class="badge">合成数据</span></div>
+      <div class="workspace page-work">
+        <div class="controls">
+          <fieldset><legend>读取方案</legend><label class="option"><input type="radio" name="page-mode" value="offset" checked><span>实时 Offset 分页<small>每次重新查询源表</small></span></label><label class="option"><input type="radio" name="page-mode" value="snapshot"><span>固定快照分页<small>读取同一快照</small></span></label></fieldset>
+          <button id="page-first" class="primary">1 · 读取第一页</button>
+          <button id="page-update" disabled>2 · A 更新到 t=5</button>
+          <button id="page-next" disabled>3 · 读取第二页</button>
+          <button id="page-reset" class="quiet">重置模拟</button>
+          <p class="small">模拟更新发生在两次分页请求之间，并非真实数据库操作。</p>
+        </div>
+        <div class="simulation page-sim">
+          <div class="trace-head"><span>源表（实时）</span><span id="page-step">等待第一步</span></div>
+          <ul class="tokens" id="source-rows" aria-label="源表"></ul>
+          <div class="trace-head"><span>本次查询的结果范围</span><span>t=1–4</span></div>
+          <ul class="tokens" id="window-rows" aria-label="查询范围"></ul>
+          <div class="trace-head"><span>已读取</span><span id="read-count">0 行</span></div>
+          <ul class="tokens" id="read-rows" aria-label="已读取记录"></ul>
+          <div class="readout" id="page-result" role="status" aria-live="polite">先读取第一页。</div>
+        </div>
+      </div>
+      <div class="explanation"><div><h3>观察路径</h3><p>第一页读取 A、B。A 的更新时间移出查询窗口后，实时结果只剩 B、C、D，Offset 2 会返回 D，漏掉 C。固定快照的第二页仍是 C、D。</p></div><div><h3>进一步的问题</h3><p>固定快照只解决本轮集合一致性，并不保证捕获每次状态跃迁。若业务必须获取每次变化，需要可重放的变更游标与每条记录的版本约束；只有最终状态目标时，仍须验证分页、排序及去重规则。</p></div></div>
+    </section>
+
+    <section class="exhibit" aria-labelledby="exhibit-title"><div><span class="serial">EXHIBIT / 03</span><h2 id="exhibit-title">一只鹈鹕，两种动画样片。</h2><p>切换模型作品，慢看踏板、双腿和车轮怎样运动。两份样片不是控制变量的模型排行榜。</p></div><a class="jump" href="/pelican/">打开动画展 <span aria-hidden="true">↗</span></a></section>
+  </main>
+  <footer class="shell"><a href="/">Zasmia</a><span>用实验理解世界。</span><a href="/explore/">返回探索 · Explore ↑</a></footer>
+</body></html>
